@@ -2,6 +2,9 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "enabled": true,
   "minimumReleaseAge": "14 days",
+  "automergeType": "pr",
+  "automergeStrategy": "squash",
+  "platformAutomerge": false,
   "lockFileMaintenance": {
     "enabled": false
   },
@@ -31,15 +34,47 @@
   ],
   "packageRules": [
     {
-      "description": "EMS CI agent images: tag is a build number, not semver; internal image with no release timestamp",
-      "matchPackageNames": [
-        "docker.elastic.co/ci-agent-images/ems/buildkite-agent-node26",
-        "docker.elastic.co/ci-agent-images/ems/playwright"
+      "description": "Unattended automerge: minor and patch updates wait 14 days. @elastic/** packages are excluded: they keep their 3 day wait and a human approval",
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
       ],
-      "versioning": "numeric",
+      "matchPackageNames": [
+        "!@elastic/**"
+      ],
+      "minimumReleaseAge": "14 days",
+      "automerge": true,
+      "addLabels": [
+        "renovate-auto-approve"
+      ]
+    },
+    {
+      "description": "Unattended automerge: Docker digest updates wait 3 days when the registry reports a release timestamp. GitHub Actions digests are not matched and stay with a human approval",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchUpdateTypes": [
+        "digest"
+      ],
+      "minimumReleaseAge": "3 days",
+      "minimumReleaseAgeBehaviour": "timestamp-optional",
+      "automerge": true,
+      "addLabels": [
+        "renovate-auto-approve"
+      ]
+    },
+    {
+      "description": "EMS CI agent images: tag is a build number, not semver, and the registry gives no release timestamp. docker versioning only offers tags with the same architecture suffix. Internal CI-only images, merged unattended",
+      "matchPackageNames": [
+        "docker.elastic.co/ci-agent-images/ems/**"
+      ],
+      "versioning": "docker",
       "minimumReleaseAge": "0 days",
       "minimumReleaseAgeBehaviour": "timestamp-optional",
-      "automerge": true
+      "automerge": true,
+      "addLabels": [
+        "renovate-auto-approve"
+      ]
     }
   ]
 }
