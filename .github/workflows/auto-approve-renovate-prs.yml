@@ -1,0 +1,44 @@
+name: Auto-approve Renovate PRs
+
+# Approves Renovate PRs that carry the `renovate-auto-approve` label (set by
+# renovate.json for updates that are safe to merge unattended). The approval
+# does not merge anything: Renovate merges the PR itself once every check is
+# green (`platformAutomerge: false`).
+
+on:
+  pull_request:
+    types: [opened, reopened, labeled]
+
+permissions: {}
+
+jobs:
+  approve:
+    name: Approve Renovate PR
+    if: >-
+      github.event.pull_request.user.login == 'elastic-renovate-prod[bot]' &&
+      contains(github.event.pull_request.labels.*.name, 'renovate-auto-approve')
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Approve PR with the GitHub Actions bot
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pull_number = context.payload.pull_request.number;
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              owner,
+              repo,
+              pull_number,
+            });
+            if (reviews.some((r) => r.user?.login === 'github-actions[bot]' && r.state === 'APPROVED')) {
+              core.info(`PR #${pull_number} is already approved by github-actions[bot]`);
+              return;
+            }
+            await github.rest.pulls.createReview({
+              owner,
+              repo,
+              pull_number,
+              event: 'APPROVE',
+            });
