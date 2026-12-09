@@ -64,11 +64,12 @@
       ]
     },
     {
-      "description": "EMS CI agent images: tag is a build number, not semver, and the registry gives no release timestamp. docker versioning only offers tags with the same architecture suffix. Internal CI-only images, merged unattended",
+      "description": "EMS CI agent images: tag is a build number, not semver, and the registry gives no release timestamp. docker versioning only offers tags with the same architecture suffix. maxMajorIncrement is off because the build number grows by thousands between pins, far past the default limit of 500, which would hide every newer tag. Internal CI-only images, merged unattended",
       "matchPackageNames": [
         "docker.elastic.co/ci-agent-images/ems/**"
       ],
       "versioning": "docker",
+      "maxMajorIncrement": 0,
       "minimumReleaseAge": "0 days",
       "minimumReleaseAgeBehaviour": "timestamp-optional",
       "automerge": true,
