@@ -1,5 +1,5 @@
 agents:
-  image: "docker.elastic.co/ci-agent-images/ems/buildkite-agent-node26:1796131968@sha256:8341156d311819a26fa0838c5e496b6a528ff02186646bbf0e215b8d41394832"
+  image: "docker.elastic.co/ci-agent-images/ems/buildkite-agent-node26:1797425812@sha256:02ebb2e8ee957ec9db3ddc9cd3962cfc98604ef7153dba7839de647f5746572c"
   cpu: "2"
   memory: "2G"
 
